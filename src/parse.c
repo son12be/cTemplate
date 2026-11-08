@@ -1,4 +1,5 @@
 #include <linux/limits.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,8 +45,6 @@ destroy_data()
 static inline int
 actual_parse(const FILE *template, int cur_line)
 {
-  bool label_hit_pending = data.label != nullptr;
-
   char line[LARGE_ENOUGH_LINE];
   while ((fgets(line, sizeof(line), template)) != nullptr)
   {
@@ -59,15 +58,7 @@ actual_parse(const FILE *template, int cur_line)
     /* found another label, time to stop */
     if (strstr(key, ":\0"))
     {
-      if (label_hit_pending)
-      {
-        return 0;
-      }
-      else
-      {
-        label_hit_pending = true;
-        continue;
-      }
+      return 0;
     }
 
     // line_cc[strcspn(line_cc, "\n")] = '\0'; // isspace considers '\n' as
@@ -166,35 +157,30 @@ static inline int
 find_label(const FILE *template, const char *const label)
 {
   rewind(template);
-  int cur_line = 0;
-  if (!label)
-    goto first_label;
 
-  const size_t label_len = strlen(label);
-  for (char line[LARGE_ENOUGH_LINE];
-       fgets(line, sizeof(line), template) != NULL;)
+  int nline = 0;
+
+  char line[LARGE_ENOUGH_LINE];
+  bool return_on_hit = label != nullptr;
+
+  while (fgets(line, sizeof(line), template))
   {
-    cur_line++;
-    if (strncmp(line, label, label_len) == 0)
-      if (line[label_len] == ':')
-        return cur_line;
+    nline++;
+
+    if (strstr(line, ":\n"))
+    {
+      char *line_cc = line;
+      trim_ws(&line_cc);
+      line_cc[strcspn(line_cc, ":")] = '\0';
+
+      if (return_on_hit && (label ? streq(line_cc, label) : true)) // NOLINT
+        return nline;
+      else
+        return_on_hit = true;
+    }
   }
 
   return -1;
-
-first_label:
-  for (char line[LARGE_ENOUGH_LINE];
-       fgets(line, sizeof(line), template) != NULL;)
-  {
-    cur_line++;
-    char *colon = strrchr(line, ':');
-    if (!colon)
-      continue;
-
-    return cur_line;
-  }
-
-  return 0;
 }
 
 int
