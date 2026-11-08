@@ -187,8 +187,8 @@ int
 parse_template()
 {
   const FILE *template = fopen(TEMPLATE_FILENAME, "r");
-  if (!template)
-    ERR(CANT_OPEN, "Template file (%s)", TEMPLATE_FILENAME);
+  FAIL_CODE(!template,
+    CANT_OPEN, "Template file (%s)", TEMPLATE_FILENAME);
 
   int cur_line = find_label(template, "global");
   if (cur_line >= 0)
@@ -197,22 +197,19 @@ parse_template()
   }
 
   cur_line = find_label(template, data.label);
-  if (cur_line >= 0)
-  {
-    FAIL_GOTO(actual_parse(template, cur_line) < 0, err);
-  }
-  else
+  if(cur_line < 0)
   {
     ERR_NR(NOMATCH, "Cant find label \"%s\" in TEMPLATE", data.label);
     goto err;
   }
+  FAIL_GOTO(actual_parse(template, cur_line) < 0, err);
 
   fclose(template);
 
   for (unsigned int i = 0; i < sizeof(confTuples) / sizeof(struct tuple_t); ++i)
   {
-    if (confTuples[i].required && !*confTuples[i].value)
-      ERR(BAD_FORMAT, "A value for key \"%s\" is required", confTuples[i].key);
+    FAIL_CODE(confTuples[i].required && !*confTuples[i].value,
+      BAD_FORMAT, "A value for key \"%s\" is required", confTuples[i].key);
   }
 
   return 0;

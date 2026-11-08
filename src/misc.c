@@ -15,11 +15,9 @@ exec_cmd(const char *const cmd)
 {
   LOG("Executing \"%s\"", cmd);
   pid_t pid = fork();
-  if (pid < 0)
-  {
-    ERR(-errno, "Cant fork to execute \"%s\"", cmd);
-  }
-  else if (pid == 0)
+  FAIL_CODE(pid < 0, -errno, "Cant fork to execute \"%s\"", cmd);
+
+  if (pid == 0)
   {
     shell_exec(cmd);
 
@@ -77,11 +75,9 @@ exec_cc(vector_t *vec)
 
   sem_wait(&sem);
   pid_t pid = fork();
-  if (pid < 0)
-  {
-    ERR(-errno, "Cant fork");
-  }
-  else if (pid == 0) /* child */
+  FAIL_CODE(pid < 0, -errno, "Cant fork");
+
+  if (pid == 0) /* child */
   {
     execvp(vec->data[0], vec->data);
 
