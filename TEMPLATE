@@ -8,7 +8,7 @@ global:
   PRE_CC ./format.sh
 
 debug:
-  ARGS -O0 -ggdb3 -fsanitize=address -DDEBUG -fno-omit-frame-pointer
+  ARGS -O0 -ggdb3 -fsanitize=undefined,address -DDEBUG -fno-omit-frame-pointer
 
 release:
   ARGS -O3 -flto=thin
