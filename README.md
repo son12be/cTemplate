@@ -5,6 +5,7 @@ specifies basic data for _cTemple_ to compile your project.
 
 ### TEMPLATE contents
 The template shall have:
+- **A label**.
 - **NAME**: The name of your final binary. Placed inside _BUILDDIR_.
 - **SRCDIRS**: Space-separated list of the directories where your source files are.
 - **BUILDDIR**: The directory to place the binary of your project. In a _BUILDDIR_/*cur_label*/ format.
@@ -23,11 +24,11 @@ Aditionally, the template may contain:
 All paths are relative to the template.
 
 ## Labels
-You can specify custom "presets" (such as debug/release) in the following format: `<labelname>:`.\
+You must specify custom "presets" (such as debug/release) in the following format: `<labelname>:`.\
+At least a label must be specified inside `TEMPLATE`. It cannot be the _global label_.\
 If *cur_label* was specified, _cTemple_ will search for *cur_label* inside `TEMPLATE`, and parse until in encounters another label.\
 If *cur_label* is not present in `TEMPLATE`, _cTemple_ will end with a `NOMATCH` error.\
-If *cur_label* was not specified, _cTemple_ uses the first label (that is not the _global label_).\
-Using a diferent label than the one used for the last run of _cTemple_ will trigger a recompilation of all source files.
+If *cur_label* was not specified, it default to the first label (that is not the _global label_).
 
 ### 'global' label
 _cTemple_ searchs for a _global label_ (named simply `global`) before *cur_label*. This allows —for example— to specify _SRCDIRS_ only once.\

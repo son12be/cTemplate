@@ -89,9 +89,6 @@ compile(struct data_t *data, const uint8_t flags)
   FAIL_CODE(sem_init(&sem, 0, data->threads) < 0, CANT_OPEN,
             "Cant open semaphore. Val was %i", data->threads);
 
-  if (!data->label)
-    data->label = "";
-
   vector_t vector;
   FAIL(make_argv(&vector, data) < 0);
   vector_t *vec = &vector;

@@ -62,16 +62,9 @@ main(int argc, char **argv)
 
   if (data.pre_cc)
   {
-    if (data.label)
-    {
-      char cmd[strlen(data.pre_cc) + strlen(data.label) + 4];
-      snprintf(cmd, sizeof(cmd), "%s \"%s\"", data.pre_cc, data.label);
-      exec_cmd(cmd);
-    }
-    else
-    {
-      exec_cmd(data.pre_cc);
-    }
+    char cmd[strlen(data.pre_cc) + strlen(data.label) + 4];
+    snprintf(cmd, sizeof(cmd), "%s \"%s\"", data.pre_cc, data.label);
+    exec_cmd(cmd);
   }
 
   FAIL_GOTO(compile(&data, flags) < 0, err);

@@ -161,7 +161,6 @@ find_label(const FILE *template, const char *const label)
   int nline = 0;
 
   char line[LARGE_ENOUGH_LINE];
-  bool return_on_hit = label != nullptr;
 
   while (fgets(line, sizeof(line), template))
   {
@@ -173,10 +172,22 @@ find_label(const FILE *template, const char *const label)
       trim_ws(&line_cc);
       line_cc[strcspn(line_cc, ":")] = '\0';
 
-      if (return_on_hit && (label ? streq(line_cc, label) : true)) // NOLINT
-        return nline;
+      if (label)
+      {
+        if (streq(line_cc, label))
+          return nline;
+      }
       else
-        return_on_hit = true;
+      {
+        if (streq(line_cc, "global"))
+          continue;
+
+        const size_t len = strlen(line_cc) + 1;
+        data.label = malloc(len); // just assume this works
+                                  // cmon
+        snprintf(data.label, len, "%s", line_cc);
+        return nline;
+      }
     }
   }
 
