@@ -1,5 +1,6 @@
 #include <linux/limits.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -60,12 +61,27 @@ main(int argc, char **argv)
   FAIL_GOTO(parse_template() < 0, err);
 
   if (data.pre_cc)
-    FAIL_GOTO(exec_cmd(data.pre_cc) < 0, err);
+  {
+    if (data.label)
+    {
+      char cmd[strlen(data.pre_cc) + strlen(data.label) + 4];
+      snprintf(cmd, sizeof(cmd), "%s \"%s\"", data.pre_cc, data.label);
+      exec_cmd(cmd);
+    }
+    else
+    {
+      exec_cmd(data.pre_cc);
+    }
+  }
 
   FAIL_GOTO(compile(&data, flags) < 0, err);
 
   if (data.pst_cc)
-    FAIL_GOTO(exec_cmd(data.pst_cc) < 0, err);
+  {
+    char cmd[strlen(data.pst_cc) + strlen(data.label) + 4];
+    snprintf(cmd, sizeof(cmd), "%s \"%s\"", data.pst_cc, data.label);
+    exec_cmd(cmd);
+  }
 
   if (flags & OPTRUN)
   {
