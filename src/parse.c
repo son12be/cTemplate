@@ -160,38 +160,45 @@ find_label(const FILE *template, const char *const label)
 
   int nline = 0;
 
+  bool any_label_hit = false;
   char line[LARGE_ENOUGH_LINE];
 
   while (fgets(line, sizeof(line), template))
   {
     nline++;
 
-    if (strstr(line, ":\n"))
+    if (!strstr(line, ":\n"))
+      continue;
+
+    any_label_hit = true;
+
+    char *line_cc = line;
+    trim_ws(&line_cc);
+    line_cc[strcspn(line_cc, ":")] = '\0';
+
+    if (label)
     {
-      char *line_cc = line;
-      trim_ws(&line_cc);
-      line_cc[strcspn(line_cc, ":")] = '\0';
-
-      if (label)
-      {
-        if (streq(line_cc, label))
-          return nline;
-      }
-      else
-      {
-        if (streq(line_cc, "global"))
-          continue;
-
-        const size_t len = strlen(line_cc) + 1;
-        data.label = malloc(len); // just assume this works
-                                  // cmon
-        snprintf(data.label, len, "%s", line_cc);
+      if (streq(line_cc, label))
         return nline;
-      }
+    }
+    else
+    {
+      if (streq(line_cc, "global"))
+        continue;
+
+      const size_t len = strlen(line_cc) + 1;
+      data.label = malloc(len); // just assume this works
+                                // cmon
+      snprintf(data.label, len, "%s", line_cc);
+      return nline;
     }
   }
 
-  return -1;
+  if (any_label_hit)
+    ERR(BAD_FORMAT, "Didnt find label \"%s\" in %s",
+        data.label ? data.label : "(No label given)", TEMPLATE_FILENAME);
+  else
+    ERR(BAD_FORMAT, "A label in %s is required", TEMPLATE_FILENAME);
 }
 
 int
@@ -207,11 +214,7 @@ parse_template()
   }
 
   cur_line = find_label(template, data.label);
-  if (cur_line < 0)
-  {
-    ERR_NR(NOMATCH, "Cant find label \"%s\" in TEMPLATE", data.label);
-    goto err;
-  }
+  FAIL_GOTO(cur_line < 0, err)
   FAIL_GOTO(actual_parse(template, cur_line) < 0, err);
 
   fclose(template);
